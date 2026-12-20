@@ -137,3 +137,30 @@ curl "https://eu-working-days-holidays.p.rapidapi.com/workdays?from=2026-01-01&t
 
 Every API has a free tier with 500 requests/month. Paid plans start at $9/month
 (single APIs) and $19/month (EU Compliance bundle). See each RapidAPI page for details.
+
+
+## New APIs
+
+### Italy PA E-Invoicing Directory API
+
+Find the Codice Univoco Ufficio / Codice IPA and PEC of Italian public administrations before issuing a FatturaPA.
+
+RapidAPI: https://rapidapi.com/bianchiniluka/api/italy-pa-e-invoicing-directory-api — Free tier: 500 requests/month.
+
+```bash
+curl "https://italy-pa-e-invoicing-directory-api.p.rapidapi.com/search?q=comune%20di%20legnago" \
+  -H "x-rapidapi-host: italy-pa-e-invoicing-directory-api.p.rapidapi.com" \
+  -H "x-rapidapi-key: YOUR_RAPIDAPI_KEY"
+```
+
+### Italy Fuel Prices API
+
+Cheapest petrol/diesel/LPG/methane/HVO per station in Italy from official MIMIT open data.
+
+RapidAPI: https://rapidapi.com/bianchiniluka/api/italy-fuel-prices-api — Free tier: 500 requests/month.
+
+```bash
+curl "https://italy-fuel-prices-api.p.rapidapi.com/nearby?lat=45.19&lon=11.31&radius=15&fuel=diesel&self=1" \
+  -H "x-rapidapi-host: italy-fuel-prices-api.p.rapidapi.com" \
+  -H "x-rapidapi-key: YOUR_RAPIDAPI_KEY"
+```
