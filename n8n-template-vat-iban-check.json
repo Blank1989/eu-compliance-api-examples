@@ -1,1 +1,342 @@
-{"connections":{"Check VAT on VIES":{"main":[[{"index":0,"node":"VAT and IBAN both valid?","type":"main"}]]},"Customer data (edit me)":{"main":[[{"index":0,"node":"Check VAT on VIES","type":"main"},{"index":0,"node":"Validate IBAN","type":"main"}]]},"Manual Trigger":{"main":[[{"index":0,"node":"Customer data (edit me)","type":"main"}]]},"VAT and IBAN both valid?":{"main":[[{"index":0,"node":"All good","type":"main"}],[{"index":0,"node":"Needs review","type":"main"}]]},"Validate IBAN":{"main":[[{"index":0,"node":"VAT and IBAN both valid?","type":"main"}]]}},"meta":{"templateCredsSetupCompleted":false},"name":"Validate EU VAT (VIES) and IBAN before invoicing","nodes":[{"id":"a1b2c3d4-0001-4000-8000-000000000001","name":"Manual Trigger","parameters":{},"position":[240,300],"type":"n8n-nodes-base.manualTrigger","typeVersion":1},{"id":"a1b2c3d4-0002-4000-8000-000000000002","name":"Customer data (edit me)","parameters":{"assignments":{"assignments":[{"id":"f1","name":"vatCountry","type":"string","value":"IT"},{"id":"f2","name":"vatNumber","type":"string","value":"01234567890"},{"id":"f3","name":"iban","type":"string","value":"IT60X0542811101000000123456"}]},"options":{}},"position":[460,300],"type":"n8n-nodes-base.set","typeVersion":3.4},{"id":"a1b2c3d4-0003-4000-8000-000000000003","name":"Check VAT on VIES","notes":"Subscribe free (500 req/month): https://rapidapi.com/bianchiniluka/api/eu-compliance-api and paste your key in the x-rapidapi-key header.","parameters":{"headerParameters":{"parameters":[{"name":"x-rapidapi-host","value":"eu-compliance-api.p.rapidapi.com"},{"name":"x-rapidapi-key","value":"YOUR_RAPIDAPI_KEY"}]},"options":{},"queryParameters":{"parameters":[{"name":"country","value":"={{ $json.vatCountry }}"},{"name":"number","value":"={{ $json.vatNumber }}"}]},"sendHeaders":true,"sendQuery":true,"url":"https://eu-compliance-api.p.rapidapi.com/v1/vat/lookup"},"position":[700,220],"type":"n8n-nodes-base.httpRequest","typeVersion":4.2},{"id":"a1b2c3d4-0004-4000-8000-000000000004","name":"Validate IBAN","parameters":{"contentType":"json","headerParameters":{"parameters":[{"name":"x-rapidapi-host","value":"eu-compliance-api.p.rapidapi.com"},{"name":"x-rapidapi-key","value":"YOUR_RAPIDAPI_KEY"},{"name":"Content-Type","value":"application/json"}]},"jsonBody":"={{ JSON.stringify({ iban: $('Customer data (edit me)').item.json.iban }) }}","method":"POST","options":{},"sendBody":true,"sendHeaders":true,"specifyBody":"json","url":"https://eu-compliance-api.p.rapidapi.com/v1/iban/validate"},"position":[700,420],"type":"n8n-nodes-base.httpRequest","typeVersion":4.2},{"id":"a1b2c3d4-0005-4000-8000-000000000005","name":"VAT and IBAN both valid?","parameters":{"conditions":{"combinator":"and","conditions":[{"id":"c1","leftValue":"={{ $('Check VAT on VIES').item.json.valid }}","operator":{"operation":"equals","type":"boolean"},"rightValue":true},{"id":"c2","leftValue":"={{ $json.valid }}","operator":{"operation":"equals","type":"boolean"},"rightValue":true}],"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict"}},"options":{}},"position":[960,300],"type":"n8n-nodes-base.if","typeVersion":2.2},{"id":"a1b2c3d4-0006-4000-8000-000000000006","name":"All good","parameters":{"assignments":{"assignments":[{"id":"r1","name":"result","type":"string","value":"OK - safe to invoice / pay"},{"id":"r2","name":"companyName","type":"string","value":"={{ $('Check VAT on VIES').item.json.name }}"}]},"options":{}},"position":[1200,220],"type":"n8n-nodes-base.set","typeVersion":3.4},{"id":"a1b2c3d4-0007-4000-8000-000000000007","name":"Needs review","parameters":{"assignments":{"assignments":[{"id":"r3","name":"result","type":"string","value":"STOP - check VAT number and IBAN with the customer"}]},"options":{}},"position":[1200,420],"type":"n8n-nodes-base.set","typeVersion":3.4}],"pinData":{}}
+{
+  "connections": {
+    "Check VAT on VIES": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "VAT and IBAN both valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Customer data (edit me)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check VAT on VIES",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "Validate IBAN",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Customer data (edit me)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "VAT and IBAN both valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "All good",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Needs review",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate IBAN": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "VAT and IBAN both valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "name": "Validate EU VAT (VIES) and IBAN before invoicing",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 3. Route the result\nIf **both** checks pass, the flow ends in **All good** \u2014 safe to invoice. Otherwise it ends in **Needs review**, so you can fix the customer master data first.\n\nSwap the final Set nodes with your CRM, invoicing or notification steps.",
+        "height": 220,
+        "width": 480,
+        "color": 6
+      },
+      "id": "af19d4f4-b14d-4e89-b07f-126d55be0535",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Live checks via EU Compliance API\nTwo parallel calls to RapidAPI: **VAT lookup on VIES** (official EU register, returns company name/address when available) and **IBAN validation** (SEPA format + mod-97 checksum).\n\nReplace `YOUR_RAPIDAPI_KEY` in both HTTP nodes with your free key from https://rapidapi.com/bianchiniluka/api/eu-compliance-api (free tier: 500 requests/month).",
+        "height": 260,
+        "width": 520,
+        "color": 5
+      },
+      "id": "26b91fef-6d80-4ffa-9d97-64d82d87cbf9",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Your customer data\nEdit **Customer data (edit me)** with the VAT number, country code and IBAN you want to check before invoicing.",
+        "height": 180,
+        "width": 420,
+        "color": 4
+      },
+      "id": "cbbd5a3e-bd49-44cc-ad9e-5a0ab665076e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        80
+      ]
+    },
+    {
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "parameters": {},
+      "position": [
+        240,
+        300
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Customer data (edit me)",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "vatCountry",
+              "type": "string",
+              "value": "IT"
+            },
+            {
+              "id": "f2",
+              "name": "vatNumber",
+              "type": "string",
+              "value": "01234567890"
+            },
+            {
+              "id": "f3",
+              "name": "iban",
+              "type": "string",
+              "value": "IT60X0542811101000000123456"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        460,
+        300
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Check VAT on VIES",
+      "notes": "Subscribe free (500 req/month): https://rapidapi.com/bianchiniluka/api/eu-compliance-api and paste your key in the x-rapidapi-key header.",
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "eu-compliance-api.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "YOUR_RAPIDAPI_KEY"
+            }
+          ]
+        },
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "country",
+              "value": "={{ $json.vatCountry }}"
+            },
+            {
+              "name": "number",
+              "value": "={{ $json.vatNumber }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "sendQuery": true,
+        "url": "https://eu-compliance-api.p.rapidapi.com/v1/vat/lookup"
+      },
+      "position": [
+        700,
+        220
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Validate IBAN",
+      "parameters": {
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "eu-compliance-api.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "YOUR_RAPIDAPI_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ iban: $('Customer data (edit me)').item.json.iban }) }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "https://eu-compliance-api.p.rapidapi.com/v1/iban/validate"
+      },
+      "position": [
+        700,
+        420
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "VAT and IBAN both valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Check VAT on VIES').item.json.valid }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.valid }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        960,
+        300
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "All good",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "result",
+              "type": "string",
+              "value": "OK - safe to invoice / pay"
+            },
+            {
+              "id": "r2",
+              "name": "companyName",
+              "type": "string",
+              "value": "={{ $('Check VAT on VIES').item.json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1200,
+        220
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Needs review",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r3",
+              "name": "result",
+              "type": "string",
+              "value": "STOP - check VAT number and IBAN with the customer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1200,
+        420
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    }
+  ],
+  "pinData": {}
+}
