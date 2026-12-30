@@ -26,7 +26,7 @@ then send it as the `x-rapidapi-key` header together with the API host
 ## Try them in Postman
 
 Public collection with ready-to-run examples for all eight APIs:
-https://www.postman.com/eu-italy-business-apis/eu-italy-business-apis/collection/2lz25ci/eu-italy-business-apis-by-luca-bianchini
+https://www.postman.com/eu-italy-business-apis/eu-italy-business-apis/collection/z7s00dz/eu-italy-business-apis-by-luca-bianchini
 
 Fork the collection, set the `rapidapiKey` variable to your free RapidAPI key
 (never commit a real key), and run an example.
